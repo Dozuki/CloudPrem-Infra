@@ -77,9 +77,16 @@
       "allowedVersions": "!/^6\\.57\\.0$/"
     },
     {
-      "description": "Terraform MODULE bumps change resource shape and can force replacements. The rds module is pinned deliberately - v6 dropped db_instance_password, see terraform/physical/CLAUDE.md. These need a human reading the plan, so never open them automatically.",
+      "description": "Terraform MODULE bumps change resource shape and can force replacements, so they need a human reading the plan. Park them on the Dependency Dashboard instead of opening PRs, so we still see when a module falls behind.",
       "matchManagers": ["terraform"],
       "matchDepTypes": ["module"],
+      "dependencyDashboardApproval": true
+    },
+    {
+      "description": "The rds and rds-aurora modules stay off the dashboard entirely. Their upgrades change the DB master password: rds v6 dropped db_instance_password and defaults to RDS-managed passwords, and v7's password_wo_version going from unset to 1 resets it (terraform-aws-modules/terraform-aws-rds#626). Each needs a hand-written migration, never a one-click version bump. See terraform/physical/CLAUDE.md.",
+      "matchManagers": ["terraform"],
+      "matchDepTypes": ["module"],
+      "matchPackageNames": ["terraform-aws-modules/rds/aws", "terraform-aws-modules/rds-aurora/aws"],
       "enabled": false
     },
     {
