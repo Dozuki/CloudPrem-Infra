@@ -1,7 +1,10 @@
 package harness
 
 import (
+	"os"
+	"path/filepath"
 	"reflect"
+	"strings"
 	"testing"
 )
 
@@ -399,5 +402,18 @@ func TestSaltedCopiesFeatureFlagsMap(t *testing.T) {
 	}
 	if _, ok := cfg.FeatureFlags["injected"]; ok {
 		t.Errorf("Salted's FeatureFlags map shares storage with cfg.FeatureFlags")
+	}
+}
+
+func TestLoadMatrixRejectsNonBoolFlag(t *testing.T) {
+	for name, val := range map[string]string{"quoted string": `"true"`, "integer": `1`} {
+		p := filepath.Join(t.TempDir(), "matrix.yaml")
+		y := "configs:\n  - name: c\n    env: test\n    feature_flags:\n      app_pass_public_delivery: " + val + "\n"
+		if err := os.WriteFile(p, []byte(y), 0o600); err != nil {
+			t.Fatal(err)
+		}
+		if _, err := LoadMatrix(p); err == nil || !strings.Contains(err.Error(), "app_pass_public_delivery") {
+			t.Errorf("%s: LoadMatrix err = %v, want bool-type error naming the key", name, err)
+		}
 	}
 }

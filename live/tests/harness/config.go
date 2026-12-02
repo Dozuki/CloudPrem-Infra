@@ -107,6 +107,11 @@ func LoadMatrix(path string) (*Matrix, error) {
 	if err := yaml.Unmarshal(b, &m); err != nil {
 		return nil, fmt.Errorf("parse matrix: %w", err)
 	}
+	for _, c := range m.Configs {
+		if err := c.validateFlags(); err != nil {
+			return nil, err
+		}
+	}
 	return &m, nil
 }
 
@@ -207,6 +212,22 @@ func (m *Matrix) EffectiveVersionVar(c Config, ref string, side Side, key string
 		val = v
 	}
 	return val
+}
+
+// boolFlagKeys are the feature_flags HarnessFlag reads (the harnessOnlyKeys plus
+// terraform vars the harness also branches on). A non-bool value would read as
+// false, so LoadMatrix rejects it.
+var boolFlagKeys = []string{"restore_drill", "app_pass", "app_pass_public_delivery", "enable_dr", "enable_bi"}
+
+func (c Config) validateFlags() error {
+	for _, k := range boolFlagKeys {
+		if v, ok := c.FeatureFlags[k]; ok {
+			if _, isBool := v.(bool); !isBool {
+				return fmt.Errorf("config %q: feature_flags.%s must be a bool, got %T (%v)", c.Name, k, v, v)
+			}
+		}
+	}
+	return nil
 }
 
 // HarnessFlag returns the boolean value of a harness-only feature flag for
