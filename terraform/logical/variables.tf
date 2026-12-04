@@ -139,6 +139,12 @@ variable "base_nanosite_domain" {
   description = "Domain new sites are created under (<site>.<domain>), passed to the chart as baseNanositeDomain for common.json. Empty keeps the chart's own value (the issuer-managed wildcard base, else dns_domain_name) and renders no values change. Needs chart >= the release that added baseNanositeDomain; older charts ignore it."
   type        = string
   default     = ""
+  nullable    = false
+
+  validation {
+    condition     = var.base_nanosite_domain == "" || can(regex("^([a-z0-9]([a-z0-9-]*[a-z0-9])?\\.)+[a-z][a-z0-9-]*[a-z0-9]$", var.base_nanosite_domain))
+    error_message = "base_nanosite_domain must be a bare lowercase domain such as example.com (no scheme, wildcard or trailing dot)."
+  }
 }
 
 variable "webnextjs_env" {

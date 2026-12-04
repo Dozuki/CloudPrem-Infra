@@ -361,3 +361,11 @@ run "base_nanosite_domain_set_passes_through" {
     error_message = "base_nanosite_domain must reach the chart as baseNanositeDomain"
   }
 }
+
+run "base_nanosite_domain_rejects_a_wildcard" {
+  command = plan
+  variables {
+    base_nanosite_domain = "*.example.com"
+  }
+  expect_failures = [var.base_nanosite_domain]
+}
