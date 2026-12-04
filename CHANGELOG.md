@@ -2,6 +2,13 @@
 
 This changelog is maintained automatically by [release-please](https://github.com/googleapis/release-please) from Conventional Commit messages. Entries below 7.0.0 are not tracked here (see the GitHub Releases / git tags).
 
+## [9.28.0](https://github.com/Dozuki/CloudPrem-Infra/compare/v9.27.1...v9.28.0) (2026-12-04)
+
+
+### Features
+
+* **logical:** add base_nanosite_domain to set the chart's baseNanositeDomain ([#627](https://github.com/Dozuki/CloudPrem-Infra/issues/627)) ([2a6837b](https://github.com/Dozuki/CloudPrem-Infra/commit/2a6837bdbd656b56447941453a5456c767b4763c))
+
 ## [9.27.1](https://github.com/Dozuki/CloudPrem-Infra/compare/v9.27.0...v9.27.1) (2026-11-18)
 
 
