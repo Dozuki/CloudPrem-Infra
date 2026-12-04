@@ -135,6 +135,18 @@ variable "quarterly_version_number" {
   default     = ""
 }
 
+variable "base_nanosite_domain" {
+  description = "Domain new sites are created under (<site>.<domain>), passed to the chart as baseNanositeDomain for common.json. Empty keeps the chart's own value (the issuer-managed wildcard base, else dns_domain_name) and renders no values change. Needs chart >= the release that added baseNanositeDomain; older charts ignore it."
+  type        = string
+  default     = ""
+  nullable    = false
+
+  validation {
+    condition     = var.base_nanosite_domain == "" || (length(var.base_nanosite_domain) <= 253 && can(regex("^([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\\.)+[a-z][a-z0-9-]{0,61}[a-z0-9]$", var.base_nanosite_domain)))
+    error_message = "base_nanosite_domain must be a bare lowercase domain such as example.com (no scheme, wildcard or trailing dot)."
+  }
+}
+
 variable "webnextjs_env" {
   description = "Extra container env vars for the web-nextjs pods, merged into the chart's webNextjs.env map. Per-env service URLs live here (CREATOR_PRO_SERVICE_API_URL, MARKETPLACE_SERVICE_API_URL, ...); an empty map renders nothing. The chart's SERVER_SIDE_MONOLITH_API_URL default is preserved by the merge."
   type        = map(string)

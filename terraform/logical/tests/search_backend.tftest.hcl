@@ -341,3 +341,31 @@ run "quarterly_version_set_passes_through" {
     error_message = "quarterly_version_number must reach the chart as quarterlyVersionNumber"
   }
 }
+
+# base_nanosite_domain shares this file's mocks too.
+run "base_nanosite_domain_unset_renders_nothing" {
+  command = plan
+  assert {
+    condition     = !contains(keys(nonsensitive(yamldecode(kubernetes_secret_v1.flux_values.data["values.yaml"]))), "baseNanositeDomain")
+    error_message = "an empty base_nanosite_domain must not add baseNanositeDomain to the chart values"
+  }
+}
+
+run "base_nanosite_domain_set_passes_through" {
+  command = plan
+  variables {
+    base_nanosite_domain = "example.com"
+  }
+  assert {
+    condition     = nonsensitive(yamldecode(kubernetes_secret_v1.flux_values.data["values.yaml"])).baseNanositeDomain == "example.com"
+    error_message = "base_nanosite_domain must reach the chart as baseNanositeDomain"
+  }
+}
+
+run "base_nanosite_domain_rejects_a_wildcard" {
+  command = plan
+  variables {
+    base_nanosite_domain = "*.example.com"
+  }
+  expect_failures = [var.base_nanosite_domain]
+}
