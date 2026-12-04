@@ -654,6 +654,7 @@ locals {
     var.enable_testing_endpoints ? { testing = { enableTestingEndpoints = true } } : {},
     # Omitted when empty, same reason as above: no Helm upgrade for an env that has not set it.
     var.quarterly_version_number == "" ? {} : { quarterlyVersionNumber = var.quarterly_version_number },
+    var.base_nanosite_domain == "" ? {} : { baseNanositeDomain = var.base_nanosite_domain },
     # Only added when an ECP var is set, so every other env renders identical values. Flags only, never the blobs.
     local.ecp_enabled ? { ecpConfig = {
       eso = {
