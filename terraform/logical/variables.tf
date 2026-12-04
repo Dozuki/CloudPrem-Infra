@@ -142,7 +142,7 @@ variable "base_nanosite_domain" {
   nullable    = false
 
   validation {
-    condition     = var.base_nanosite_domain == "" || can(regex("^([a-z0-9]([a-z0-9-]*[a-z0-9])?\\.)+[a-z][a-z0-9-]*[a-z0-9]$", var.base_nanosite_domain))
+    condition     = var.base_nanosite_domain == "" || (length(var.base_nanosite_domain) <= 253 && can(regex("^([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\\.)+[a-z][a-z0-9-]{0,61}[a-z0-9]$", var.base_nanosite_domain)))
     error_message = "base_nanosite_domain must be a bare lowercase domain such as example.com (no scheme, wildcard or trailing dot)."
   }
 }
