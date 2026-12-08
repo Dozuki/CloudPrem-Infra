@@ -670,6 +670,7 @@ type appPassMockFlags struct {
 	addStepStatus            int           // non-201 from POST /api/2.0/guides/{id}/steps
 	publishPutStatus         int           // non-200 from PUT /api/2.0/guides/{id}/public
 	anonGuideReadStatus      int           // stage 6's privacy probe: 200 = site serves anonymous reads (default), 401 = private
+	infoPrivateMismatch      bool          // /api/2.0/info reports the opposite of what the anon guide probe implies
 	publishGetPublicFalse    bool          // GET after publish reports public=false regardless of the PUT
 	publicPageStatus         int           // non-2xx from the anonymous public guide page GET
 	imageCDNStatus           int           // non-200 from the anonymous image CDN GET
@@ -703,6 +704,12 @@ func (f appPassMockFlags) stepOrderbyFor(requested int) int { return requested +
 func newAppPassMock(t *testing.T, flags appPassMockFlags) *appPassMock {
 	m := &appPassMock{t: t, flags: flags}
 	mux := http.NewServeMux()
+
+	mux.HandleFunc("/api/2.0/info", func(w http.ResponseWriter, r *http.Request) {
+		private := (flags.anonGuideReadStatus == http.StatusUnauthorized) != flags.infoPrivateMismatch
+		w.Header().Set("Content-Type", "application/json")
+		_ = json.NewEncoder(w).Encode(map[string]interface{}{"private": private})
+	})
 
 	mux.HandleFunc("/api/2.0/user/token", func(w http.ResponseWriter, r *http.Request) {
 		if r.Header.Get("Authorization") != "" {
@@ -1437,6 +1444,26 @@ func TestRunAppPass_PrivacyGateAssertsBothDirections(t *testing.T) {
 				}
 			}
 		})
+	}
+}
+
+// TestRunAppPass_InfoPrivateMismatchFails: the guide probe agrees with the declared
+// config but the site's own private flag does not, so the gate must fail.
+func TestRunAppPass_InfoPrivateMismatchFails(t *testing.T) {
+	for _, publicDelivery := range []bool{true, false} {
+		probe := http.StatusOK
+		if !publicDelivery {
+			probe = http.StatusUnauthorized
+		}
+		mock := newAppPassMock(t, appPassMockFlags{anonGuideReadStatus: probe, infoPrivateMismatch: true})
+		deps := appPassDeps{exec: (&fakeExec{fn: pathBExecFn()}).runner(), client: newAppPassClient(), anonClient: newAppPassAnonClient(), clock: newFakeAppPassClock()}
+		opts := testAppPassOpts(mock.server.URL)
+		opts.PublicDelivery = publicDelivery
+		err := runAppPass(context.Background(), opts, deps, newAppPassLogger(), "deadbeefdeadbeefdeadbeefdeadbeef", "salt001")
+		mock.server.Close()
+		if err == nil || !strings.Contains(err.Error(), "/api/2.0/info reports private=") {
+			t.Errorf("publicDelivery=%t: want info mismatch error, got: %v", publicDelivery, err)
+		}
 	}
 }
 
