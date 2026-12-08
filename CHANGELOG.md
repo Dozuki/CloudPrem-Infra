@@ -2,6 +2,15 @@
 
 This changelog is maintained automatically by [release-please](https://github.com/googleapis/release-please) from Conventional Commit messages. Entries below 7.0.0 are not tracked here (see the GitHub Releases / git tags).
 
+## [9.28.1](https://github.com/Dozuki/CloudPrem-Infra/compare/v9.28.0...v9.28.1) (2026-12-08)
+
+
+### Bug Fixes
+
+* **providers:** Update Terraform external to v2.4.2 ([#616](https://github.com/Dozuki/CloudPrem-Infra/issues/616)) ([1bf5dff](https://github.com/Dozuki/CloudPrem-Infra/commit/1bf5dffa9c321bcf56c853af9fb020e558ab3de0))
+* **providers:** Update Terraform local to v2.9.1 ([#617](https://github.com/Dozuki/CloudPrem-Infra/issues/617)) ([ad0482d](https://github.com/Dozuki/CloudPrem-Infra/commit/ad0482d91b7c32136e925acbeb271a302973147a))
+* **providers:** Update Terraform null to v3.3.2 ([#624](https://github.com/Dozuki/CloudPrem-Infra/issues/624)) ([57dde91](https://github.com/Dozuki/CloudPrem-Infra/commit/57dde9129f8ee774a2da2513a15de855471013c0))
+
 ## [9.28.0](https://github.com/Dozuki/CloudPrem-Infra/compare/v9.27.1...v9.28.0) (2026-12-04)
 
 
