@@ -1872,17 +1872,35 @@ func stage6Publish(ctx context.Context, deps appPassDeps, log *appPassLogger, ba
 	if err != nil {
 		return fmt.Errorf("probe anonymous guide read: %w", err)
 	}
-	if !publicDelivery {
-		if anonProbe.status != http.StatusUnauthorized {
-			return fmt.Errorf("config declares this site private, so an anonymous guide read must be 401, got %d: %s",
-				anonProbe.status, appPassBodyPreview(anonProbe.body, 500))
-		}
-		log.Logf("app-pass: stage6 public-delivery SKIPPED (site private)")
-		return nil
+	if !publicDelivery && anonProbe.status != http.StatusUnauthorized {
+		return fmt.Errorf("config declares this site private, so an anonymous guide read must be 401, got %d: %s",
+			anonProbe.status, appPassBodyPreview(anonProbe.body, 500))
 	}
-	if anonProbe.status != http.StatusOK {
+	if publicDelivery && anonProbe.status != http.StatusOK {
 		return fmt.Errorf("config declares this site public, so an anonymous guide read must be 200, got %d: %s",
 			anonProbe.status, appPassBodyPreview(anonProbe.body, 500))
+	}
+
+	// A 401 on one guide cannot tell whole-site privacy from that guide's visibility, so
+	// also check the site's own flag. /api/2.0/info is anonymous on every site. The
+	// declared value stays the authority; the site's answer is only compared to it.
+	infoRes, err := deps.doAnon(ctx, base+"/api/2.0/info")
+	if err != nil {
+		return fmt.Errorf("probe anonymous site info: %w", err)
+	}
+	if infoRes.status != http.StatusOK {
+		return fmt.Errorf("anonymous GET /api/2.0/info: want status 200, got %d: %s", infoRes.status, appPassBodyPreview(infoRes.body, 500))
+	}
+	sitePrivate, ok := boolField(infoRes.json, "private")
+	if !ok {
+		return fmt.Errorf("anonymous GET /api/2.0/info: response missing boolean private: %s", appPassBodyPreview(infoRes.body, 500))
+	}
+	if sitePrivate == publicDelivery {
+		return fmt.Errorf("config declares public delivery=%t but /api/2.0/info reports private=%t", publicDelivery, sitePrivate)
+	}
+	if !publicDelivery {
+		log.Logf("app-pass: stage6 public-delivery SKIPPED (site private)")
+		return nil
 	}
 
 	// SHAPES UNVERIFIED, TRANSPORT DELIBERATELY CHANGED — the two halves differ here.
