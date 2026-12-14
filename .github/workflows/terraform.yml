@@ -128,7 +128,7 @@ jobs:
     # run AWS rules against it.
     - name: Terraform Linter
       if: matrix.module != 'physical-azure'
-      uses: reviewdog/action-tflint@54a5e5aed57dcfbb4662ec548de876df33d6288d # v1
+      uses: reviewdog/action-tflint@8de8f6134bd8068970d7261f6b831964df82b92c # v1
       with:
         github_token: ${{ secrets.github_token }}
         working_directory: "./terraform/${{ matrix.module }}"
