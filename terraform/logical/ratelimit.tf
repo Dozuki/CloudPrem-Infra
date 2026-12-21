@@ -133,7 +133,7 @@ resource "kubernetes_deployment_v1" "ratelimit_redis" {
 
         container {
           name  = "redis"
-          image = "redis:7-alpine@sha256:e7723ff73d963f5cc6d9c4643ea3d989527a402a319239054e9472a7fb9219a2"
+          image = "redis:7-alpine@sha256:7f7d30b7fdd09467bac58198a1f166dd69789d348d4fe859cccb20e0cf287fbe"
 
           # --save "" disables persistence (in-memory only).
           # --requirepass sources the password from the env var below.
